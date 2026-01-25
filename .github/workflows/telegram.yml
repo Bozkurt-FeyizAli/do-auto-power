@@ -1,0 +1,23 @@
+name: Telegram Power Control
+
+on:
+  repository_dispatch:
+    types: [power_on, power_off]
+
+jobs:
+  power:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Power droplet
+        run: |
+          if [ "${{ github.event.action }}" = "power_on" ]; then
+            curl -X POST "https://api.digitalocean.com/v2/droplets/${{ secrets.DROPLET_ID }}/actions" \
+              -H "Authorization: Bearer ${{ secrets.DO_TOKEN }}" \
+              -H "Content-Type: application/json" \
+              -d '{"type":"power_on"}'
+          else
+            curl -X POST "https://api.digitalocean.com/v2/droplets/${{ secrets.DROPLET_ID }}/actions" \
+              -H "Authorization: Bearer ${{ secrets.DO_TOKEN }}" \
+              -H "Content-Type: application/json" \
+              -d '{"type":"power_off"}'
+          fi
